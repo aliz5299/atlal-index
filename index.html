@@ -36,7 +36,7 @@ a{color:var(--blue)}
 </style>
 <header class="head"><div class="wrap">
   <h1>فهرس أبحاث مجلة أطلال</h1>
-  <p class="sub">حولية الآثار العربية السعودية · الأعداد 1 إلى 34 عدا العدد 23 · <span id="total">269</span> بحثاً وتقريراً</p>
+  <p class="sub">حولية الآثار العربية السعودية · الأعداد 1 إلى 34 عدا العدد 23 · <span id="total">269</span> بحثاً وتقريراً<span id="visits" hidden> · عدد الزيارات: <b id="visitn"></b></span></p>
   <div class="byline">
     <span class="by-k">إعداد</span>
     <strong class="by-n">د. علي بن سعيد الزهراني</strong>
@@ -575,6 +575,9 @@ function mapPick(e){var t=e.target.closest('[data-site]');if(t){st.site=st.site=
 $('picked').addEventListener('click',function(e){if(e.target.id==='golist')$('list').scrollIntoView({behavior:'smooth',block:'start'})});
 $('map').addEventListener('click',mapPick);$('others').addEventListener('click',mapPick);
 $('map').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPick(e)}});
+// عداد الزيارات: يعمل على النسخة المنشورة في GitHub Pages فقط، ويحسب زيارة واحدة لكل جلسة تصفح
+(function(){try{if(!/\.github\.io$/.test(location.hostname))return;var K='atlal-visit',seen=false;try{seen=sessionStorage.getItem(K)==='1'}catch(e){}
+fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/aliz5299.github.io/atlal-index').then(function(r){return r.json()}).then(function(j){if(j&&typeof j.value==='number'){$('visitn').textContent=j.value.toLocaleString('en-US');$('visits').hidden=false;try{sessionStorage.setItem(K,'1')}catch(e){}}}).catch(function(){})}catch(e){}})();
 render();
 </script>
 </body>
