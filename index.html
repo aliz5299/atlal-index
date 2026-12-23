@@ -45,23 +45,29 @@ a{color:var(--blue)}
 
 <style>
 .head{padding:28px 0 8px}
+.headtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.langbtn{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;flex:none;background:var(--card);color:var(--deep);border:1px solid var(--line);border-radius:999px;padding:4px 14px;min-height:34px;margin-top:4px}
+.langbtn:hover{border-color:var(--blue)}
+.ennote{margin:14px 0 0;font-size:13px;color:var(--mute)}
+html[dir="ltr"] .item h2:not(.en),html[dir="ltr"] .item .au{text-align:left}
+html[dir="ltr"] #sat .leaflet-tooltip{direction:ltr}
 .head h1{margin:0;font-size:27px;font-weight:800;color:var(--deep);text-wrap:balance}
 .head .sub{margin:4px 0 0;color:var(--mute)}
-.byline{margin:8px 0 0;padding:6px 12px;background:var(--card);border:1px solid var(--line);border-right:3px solid var(--blue);border-radius:9px;max-width:520px;line-height:1.5}
+.byline{margin:8px 0 0;padding:6px 12px;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--blue);border-radius:9px;max-width:520px;line-height:1.5}
 .byline p{margin:0}
 .by-k{font-size:12px;font-weight:700;color:var(--mute)}
 .by-n{font-size:14.5px;font-weight:800;color:var(--deep)}
 .by-t{font-size:12px;color:var(--mute)}
 .by-l{font-weight:700;unicode-bidi:isolate;overflow-wrap:anywhere}
-.note{margin:0;background:var(--sand-l);border-right:4px solid var(--sand);border-radius:10px;padding:10px 14px;font-size:14px}
+.note{margin:0;background:var(--sand-l);border-inline-start:4px solid var(--sand);border-radius:10px;padding:10px 14px;font-size:14px}
 .note b{color:var(--sand)}
 </style>
 <header class="head"><div class="wrap">
-  <h1>فهرس أبحاث مجلة أطلال</h1>
-  <p class="sub">حولية الآثار العربية السعودية · الأعداد 1 إلى 34 عدا العدد 23 · <span id="total">269</span> بحثاً وتقريراً</p>
+  <div class="headtop"><h1 id="h1">فهرس أبحاث مجلة أطلال</h1><button type="button" class="langbtn" id="lang" lang="en" aria-label="Switch to English">English</button></div>
+  <p class="sub" id="sub"></p>
   <div class="byline">
-    <p class="by-1"><span class="by-k">إعداد:</span> <strong class="by-n">د. علي بن سعيد الزهراني</strong></p>
-    <p class="by-t">أستاذ الآثار القديمة المساعد، كلية السياحة والآثار، جامعة الملك سعود · <a class="by-l" href="https://faculty.ksu.edu.sa/ar/aalzahrani15" target="_blank" rel="noopener" dir="ltr">faculty.ksu.edu.sa/ar/aalzahrani15</a></p>
+    <p class="by-1"><span class="by-k" id="byk">إعداد:</span> <strong class="by-n" id="byn">د. علي بن سعيد الزهراني</strong></p>
+    <p class="by-t"><span id="byt">أستاذ الآثار القديمة المساعد، كلية السياحة والآثار، جامعة الملك سعود</span> · <a class="by-l" href="https://faculty.ksu.edu.sa/ar/aalzahrani15" target="_blank" rel="noopener" dir="ltr">faculty.ksu.edu.sa/ar/aalzahrani15</a></p>
   </div>
 </div></header>
 
@@ -82,7 +88,7 @@ a{color:var(--blue)}
 .reset{font:inherit;font-size:13.5px;cursor:pointer;background:none;border:0;color:var(--blue);text-decoration:underline;padding:4px}
 @media (max-width:760px){.grid{grid-template-columns:1fr 1fr}.grid .f:first-child{grid-column:1/-1}.filters{position:static}}
 </style>
-<section class="filters" aria-label="تصفية الأبحاث"><div class="wrap">
+<section class="filters" id="fsec" aria-label="تصفية الأبحاث"><div class="wrap">
   <div class="grid">
     <div class="f"><label for="q">بحث في العنوان أو المؤلف أو الموقع</label><input id="q" type="search" placeholder="مثال: خيبر، نقوش، شارلو" autocomplete="off"></div>
     <div class="f"><label for="fr">المنطقة</label><select id="fr"></select></div>
@@ -91,7 +97,7 @@ a{color:var(--blue)}
     <div class="f"><label for="fi">العدد</label><select id="fi"></select></div>
   </div>
   <div class="topics" id="topics"><span class="lbl">الموضوع</span></div>
-  <div class="bar"><span>النتائج: <b id="count">269</b> من <b id="of">269</b><span id="sitenote"></span></span><button class="reset" id="reset" type="button">مسح كل الفلاتر</button></div>
+  <div class="bar"><span><span id="reslbl">النتائج:</span> <b id="count">269</b> <span id="oflbl">من</span> <b id="of">269</b><span id="sitenote"></span></span><button class="reset" id="reset" type="button">مسح كل الفلاتر</button></div>
 </div></section>
 
 <style>
@@ -168,30 +174,31 @@ a{color:var(--blue)}
 .others{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .others .lbl{font-size:12.5px;color:var(--mute);font-weight:700}
 </style>
-<section class="mapsec" aria-label="خريطة الأبحاث"><div class="wrap"><div class="mapbox">
-  <div class="maphead"><h2>الأبحاث على الخريطة</h2><div class="mapmode" id="mapmode" role="group" aria-label="طريقة عرض الخريطة" hidden><button type="button" data-mode="reg" aria-pressed="true">مناطق</button><button type="button" data-mode="sat" aria-pressed="false">أقمار صناعية</button></div><p>اضغط منطقة أو موقعاً أو خط درب زبيدة لتصفية القائمة، واضغطه ثانية للإلغاء.</p></div>
+<section class="mapsec" id="msec" aria-label="خريطة الأبحاث"><div class="wrap"><div class="mapbox">
+  <div class="maphead"><h2 id="maph">الأبحاث على الخريطة</h2><div class="mapmode" id="mapmode" role="group" aria-label="طريقة عرض الخريطة" hidden><button type="button" data-mode="reg" aria-pressed="true">مناطق</button><button type="button" data-mode="sat" aria-pressed="false">أقمار صناعية</button></div><p id="maphint">اضغط منطقة أو موقعاً أو خط درب زبيدة لتصفية القائمة، واضغطه ثانية للإلغاء.</p></div>
   <svg id="map" role="group" aria-label="خريطة مناطق المملكة العربية السعودية مظللة بعدد الأبحاث"></svg>
   <div id="sat" role="group" aria-label="خريطة بصور الأقمار الصناعية"></div>
   <p class="satnote" id="satnote" role="status" hidden></p>
   <p class="picked" id="picked" aria-live="polite"></p>
-  <div class="maplegend"><span class="regonly"><i class="sw"></i>عدد الأبحاث في المنطقة</span><span><i class="dot"></i>موقع أثري، وحجم الدائرة بعدد أبحاثه</span><span><i class="dot mar"></i>ميناء قديم أو موقع بحري</span><span><i class="dash"></i>درب زبيدة، مسار تخطيطي</span><span>مواضع المواقع تقريبية على مستوى البلدة.</span><span class="satonly">الصور من القمر Sentinel-2 بدقة نحو 10 أمتار، وحدود المناطق تقريبية.</span></div>
+  <div class="maplegend" id="legend"></div>
   <div class="others" id="others"><span class="lbl">خارج التقسيم الإداري</span></div>
 </div></div></section>
 <main class="wrap">
+  <p class="ennote" id="ennote" hidden></p>
   <div class="list" id="list" aria-live="polite"></div>
 </main>
-<div class="wrap endnote"><p class="note"><b>نسخة تجريبية.</b> العناوين والمؤلفون وأرقام الصفحات منقولة من فهارس الأعداد. أما المنطقة والفترة والموضوع فتصنيف اجتهادي من العنوان، وهو قيد المراجعة. المجلة تصدرها هيئة التراث، وكل بحث هنا يحيل إلى ملف العدد على موقع الهيئة.</p></div>
+<div class="wrap endnote"><p class="note" id="endnote"></p></div>
 <section class="notes" id="notes" aria-label="ملاحظات القراء" hidden><div class="wrap"><div class="notesbox">
-<h2>ملاحظات القراء</h2><p class="hint">رأيت خطأ في عنوان أو منطقة أو فترة أو موضع على الخريطة، أو عندك اقتراح؟ اكتب ملاحظتك هنا وتصل إلى معدّ الفهرس مباشرة.</p>
-<form class="nform" id="nform" novalidate><label for="nname">الاسم (مطلوب)</label><input id="nname" name="name" autocomplete="name" maxlength="80" required placeholder="اسمك الكريم">
-<label for="ntext">الملاحظة (مطلوبة)</label><textarea id="ntext" name="note" maxlength="2000" required placeholder="مثال: بحث كذا في العدد 12 يتبع منطقة كذا لا منطقة كذا"></textarea>
+<h2 id="nh">ملاحظات القراء</h2><p class="hint" id="nhint">رأيت خطأ في عنوان أو منطقة أو فترة أو موضع على الخريطة، أو عندك اقتراح؟ اكتب ملاحظتك هنا وتصل إلى معدّ الفهرس مباشرة.</p>
+<form class="nform" id="nform" novalidate><label for="nname" id="nl1">الاسم (مطلوب)</label><input id="nname" name="name" autocomplete="name" maxlength="80" required placeholder="اسمك الكريم">
+<label for="ntext" id="nl2">الملاحظة (مطلوبة)</label><textarea id="ntext" name="note" maxlength="2000" required placeholder="مثال: بحث كذا في العدد 12 يتبع منطقة كذا لا منطقة كذا"></textarea>
 <input class="hp" type="text" id="nweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button type="submit" id="nsend">إرسال الملاحظة</button><p class="nmsg" id="nmsg" role="status"></p></form>
 </div></div></section>
 <button type="button" class="nfab" id="nfab" hidden>ملاحظات القراء</button>
 <footer class="foot"><div class="wrap">
-  حدود المناطق من geoBoundaries والسواحل والدول المجاورة من Natural Earth (مفتوحة المصدر). المصدر: فهارس محتويات الأعداد 1–34 من <a href="https://heritage.moc.gov.sa/Publications/Etlal-Magazine" target="_blank" rel="noopener">صفحة مجلة أطلال على موقع هيئة التراث</a>. هذا الفهرس عمل مستقل وليس إصداراً رسمياً للهيئة. سنة العدد، حيث تظهر، هي تاريخه في صفحة المجلة. العدد 23 غير منشور في تلك الصفحة. قوائم المؤلفين الطويلة مختصرة. فهارس الأعداد 1–20 قُرئت من صور ممسوحة، فقد يقع فيها خطأ في اسم أو رقم صفحة. فهارس الأعداد 10–13 لا تذكر المؤلفين، وعناوين العدد 8 منقولة من فهرسه الإنجليزي.
-  <p id="visits" hidden style="margin:10px 0 0">عدد الزيارات: <b id="visitn" style="font-variant-numeric:tabular-nums"></b></p>
+  <span id="foottxt"></span>
+  <p id="visits" hidden style="margin:10px 0 0"><span id="visitlbl">عدد الزيارات:</span> <b id="visitn" style="font-variant-numeric:tabular-nums"></b></p>
 </div></footer>
 
 <script>
@@ -507,6 +514,16 @@ var D=[
 ];
 var SEC={};SEC[EX]='تقارير التنقيبات';SEC[SV]='تقارير المسح';SEC[ST]='دراسات متخصصة';
 var st={q:'',r:'',p:'',s:'',i:'',top:'',site:''};
+// اللغة: القيم في البيانات عربية دائماً، والترجمة للعرض فقط
+var LANG='ar',EN={"الرياض": "Riyadh", "مكة المكرمة": "Makkah", "المدينة المنورة": "Madinah", "المنطقة الشرقية": "Eastern Province", "القصيم": "Qassim", "حائل": "Ha'il", "تبوك": "Tabuk", "الحدود الشمالية": "Northern Borders", "جازان": "Jazan", "نجران": "Najran", "الباحة": "Al-Bahah", "الجوف": "Al-Jawf", "عسير": "Asir", "درب زبيدة": "Darb Zubaydah", "البحر الأحمر": "Red Sea", "الخليج العربي": "Arabian Gulf", "عام": "General", "شمال المملكة": "Northern Saudi Arabia", "شمال غرب المملكة": "Northwestern Saudi Arabia", "غرب المملكة": "Western Saudi Arabia", "وسط المملكة": "Central Saudi Arabia", "جنوب غرب المملكة": "Southwestern Saudi Arabia", "ما قبل التاريخ": "Prehistory", "العصر البرونزي والحديدي": "Bronze and Iron Age", "الممالك العربية القديمة": "Ancient Arabian kingdoms", "إسلامي مبكر": "Early Islamic", "إسلامي متأخر": "Late Islamic", "متعدد الفترات": "Multi-period", "غير محدد من العنوان": "Not clear from title", "واحات واستيطان": "Oases and settlement", "تعدين": "Mining", "طرق الحج والتجارة": "Pilgrim and trade routes", "موانئ وآثار غارقة": "Ports and underwater archaeology", "رسوم ونقوش صخرية": "Rock art and inscriptions", "منشآت حجرية": "Stone structures", "مقابر": "Tombs", "استشعار عن بُعد وتصوير جوي": "Remote sensing and aerial photography", "معثورات": "Finds", "جغرافيا تاريخية": "Historical geography", "منشآت مائية": "Water installations", "تقارير التنقيبات": "Excavation reports", "تقارير المسح": "Survey reports", "دراسات متخصصة": "Specialized studies", "سعودية": "Saudi mission", "سعودية أسترالية": "Saudi–Australian mission", "سعودية ألمانية": "Saudi–German mission", "سعودية أمريكية": "Saudi–American mission", "سعودية إيطالية": "Saudi–Italian mission", "سعودية إيطالية فرنسية": "Saudi–Italian–French mission", "سعودية بريطانية": "Saudi–British mission", "سعودية بلجيكية": "Saudi–Belgian mission", "سعودية بولندية": "Saudi–Polish mission", "سعودية فرنسية": "Saudi–French mission", "سعودية فرنسية فنلندية": "Saudi–French–Finnish mission", "سعودية نمساوية": "Saudi–Austrian mission", "سعودية يابانية": "Saudi–Japanese mission", "مشتركة": "Joint mission", "الحجر (مدائن صالح)": "Hegra (Mada'in Salih)", "دادان (الخريبة)": "Dadan (al-Khuraybah)", "المابيات (قرح)": "al-Mabiyat (Qurh)", "تيماء": "Tayma", "قُريّة": "Qurayyah", "البدع": "al-Bad'", "ميناء عينونة": "Aynunah port", "وادي شرما": "Wadi Sharma", "ميناء الحوراء": "al-Hawra port", "حطام سفينة قرب أملج": "Shipwreck near Umluj", "نيوم، مسح بحري": "NEOM maritime survey", "الآثار المغمورة قبالة جدة": "Underwater sites off Jeddah", "ميناء عثر": "Aththar port", "العيص": "al-Ais", "ميناء الجار": "al-Jar port", "خيبر": "Khaybar", "دومة الجندل": "Dumat al-Jandal", "الرجاجيل": "al-Rajajil", "الشويحطية": "al-Shuwayhitiyah", "جبة": "Jubbah", "فيد": "Fayd", "زبالا": "Zubala", "ضرية": "Dariyah", "الغاط": "al-Ghat", "الدوادمي": "al-Dawadmi", "وادي حنيفة والدرعية": "Wadi Hanifah and Diriyah", "الثمامة": "al-Thumamah", "الخرج": "al-Kharj", "الأفلاج": "al-Aflaj", "وادي الدواسر": "Wadi al-Dawasir", "ثاج": "Thaj", "الصرار": "al-Sarar", "الدوسرية": "Dosariyah", "ميناء الدفي (الجبيل)": "al-Dafi port (Jubail)", "الظهران": "Dhahran", "ميناء العقير": "al-Uqair port", "جواثا": "Jawatha", "يبرين": "Yabrin", "سوق عكاظ": "Suq Ukaz", "الطائف": "Taif", "جدة": "Jeddah", "جرش": "Jurash", "الأخدود (نجران)": "al-Ukhdud (Najran)", "جزر فرسان": "Farasan Islands", "كل المناطق": "All regions", "كل الفترات": "All periods", "كل الأقسام": "All sections", "كل الأعداد": "All issues", "الموضوع": "Topic", "خارج التقسيم الإداري": "Beyond the administrative regions", "لا توجد أبحاث تطابق هذه الفلاتر. جرّب إزالة أحدها أو اضغط «مسح كل الفلاتر».": "No papers match these filters. Remove one of them or press “Clear all filters”.", "تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».": "Some satellite images could not be loaded. You can switch back to “Regions”.", "جارٍ تحميل خريطة الأقمار الصناعية…": "Loading the satellite map…", "تعذّر تحميل خريطة الأقمار الصناعية. تحقّق من الاتصال ثم حاول ثانية.": "The satellite map could not be loaded. Check your connection and try again.", "اكتب اسمك أولاً.": "Please enter your name.", "اكتب ملاحظتك أولاً.": "Please write your note.", "وصلت ملاحظتك، شكراً لك.": "Your note was received. Thank you.", "أرسلت عدة ملاحظات في هذه الزيارة. حاول لاحقاً.": "You have sent several notes in this visit. Please try again later.", "جارٍ الإرسال…": "Sending…", "تعذّر الإرسال. تحقّق من الاتصال ثم حاول ثانية.": "Sending failed. Check your connection and try again."},ENS={"المنطقة الشرقية": "Eastern", "الحدود الشمالية": "N. Borders"},STX=[["#h1", "t", "فهرس أبحاث مجلة أطلال", "Index of Atlal Journal Papers"], ["#sub", "h", "حولية الآثار العربية السعودية · الأعداد 1 إلى 34 عدا العدد 23 · <span id=\"total\"></span> بحثاً وتقريراً", "The Journal of Saudi Arabian Archaeology · Issues 1 to 34, except issue 23 · <span id=\"total\"></span> papers and reports"], ["#byk", "t", "إعداد:", "Compiled by:"], ["#byn", "t", "د. علي بن سعيد الزهراني", "Dr. Ali bin Saeed Al-Zahrani"], ["#byt", "t", "أستاذ الآثار القديمة المساعد، كلية السياحة والآثار، جامعة الملك سعود", "Assistant Professor of Ancient Archaeology, College of Tourism and Archaeology, King Saud University"], ["#fsec", "a:aria-label", "تصفية الأبحاث", "Filter papers"], ["label[for=q]", "t", "بحث في العنوان أو المؤلف أو الموقع", "Search title, author or site"], ["#q", "a:placeholder", "مثال: خيبر، نقوش، شارلو", "e.g. Khaybar, Tabuk, tombs"], ["label[for=fr]", "t", "المنطقة", "Region"], ["label[for=fp]", "t", "الفترة الزمنية", "Period"], ["label[for=fs]", "t", "قسم المجلة", "Journal section"], ["label[for=fi]", "t", "العدد", "Issue"], ["#reslbl", "t", "النتائج:", "Results:"], ["#oflbl", "t", "من", "of"], ["#reset", "t", "مسح كل الفلاتر", "Clear all filters"], ["#msec", "a:aria-label", "خريطة الأبحاث", "Map of papers"], ["#maph", "t", "الأبحاث على الخريطة", "Papers on the map"], ["#mapmode", "a:aria-label", "طريقة عرض الخريطة", "Map view"], ["#mapmode [data-mode=reg]", "t", "مناطق", "Regions"], ["#mapmode [data-mode=sat]", "t", "أقمار صناعية", "Satellite"], ["#maphint", "t", "اضغط منطقة أو موقعاً أو خط درب زبيدة لتصفية القائمة، واضغطه ثانية للإلغاء.", "Press a region, a site or the Darb Zubaydah line to filter the list; press it again to clear."], ["#map", "a:aria-label", "خريطة مناطق المملكة العربية السعودية مظللة بعدد الأبحاث", "Map of the regions of Saudi Arabia shaded by number of papers"], ["#sat", "a:aria-label", "خريطة بصور الأقمار الصناعية", "Satellite imagery map"], ["#legend", "h", "<span class=\"regonly\"><i class=\"sw\"></i>عدد الأبحاث في المنطقة</span><span><i class=\"dot\"></i>موقع أثري، وحجم الدائرة بعدد أبحاثه</span><span><i class=\"dot mar\"></i>ميناء قديم أو موقع بحري</span><span><i class=\"dash\"></i>درب زبيدة، مسار تخطيطي</span><span>مواضع المواقع تقريبية على مستوى البلدة.</span><span class=\"satonly\">الصور من القمر Sentinel-2 بدقة نحو 10 أمتار، وحدود المناطق تقريبية.</span>", "<span class=\"regonly\"><i class=\"sw\"></i>Number of papers per region</span><span><i class=\"dot\"></i>Archaeological site; circle size shows its number of papers</span><span><i class=\"dot mar\"></i>Ancient port or maritime site</span><span><i class=\"dash\"></i>Darb Zubaydah, schematic route</span><span>Site positions are approximate, at town level.</span><span class=\"satonly\">Imagery: Sentinel-2, about 10 m resolution. Region boundaries are approximate.</span>"], ["#endnote", "h", "<b>نسخة تجريبية.</b> العناوين والمؤلفون وأرقام الصفحات منقولة من فهارس الأعداد. أما المنطقة والفترة والموضوع فتصنيف اجتهادي من العنوان، وهو قيد المراجعة. المجلة تصدرها هيئة التراث، وكل بحث هنا يحيل إلى ملف العدد على موقع الهيئة.", "<b>Beta version.</b> Titles, authors and page numbers are taken from the contents pages of each issue. Region, period and topic are editorial classifications based on the title and are still under review. The journal is published by the Saudi Heritage Commission, and every entry links to the issue file on the Commission's website."], ["#notes", "a:aria-label", "ملاحظات القراء", "Readers’ notes"], ["#nh", "t", "ملاحظات القراء", "Readers’ notes"], ["#nhint", "t", "رأيت خطأ في عنوان أو منطقة أو فترة أو موضع على الخريطة، أو عندك اقتراح؟ اكتب ملاحظتك هنا وتصل إلى معدّ الفهرس مباشرة.", "Spotted an error in a title, region, period or map position, or have a suggestion? Write your note here and it goes straight to the compiler of the index."], ["#nl1", "t", "الاسم (مطلوب)", "Name (required)"], ["#nname", "a:placeholder", "اسمك الكريم", "Your name"], ["#nl2", "t", "الملاحظة (مطلوبة)", "Note (required)"], ["#ntext", "a:placeholder", "مثال: بحث كذا في العدد 12 يتبع منطقة كذا لا منطقة كذا", "e.g. the paper … in issue 12 belongs to region … rather than …"], ["#nsend", "t", "إرسال الملاحظة", "Send note"], ["#nfab", "t", "ملاحظات القراء", "Readers’ notes"], ["#foottxt", "h", "حدود المناطق من geoBoundaries والسواحل والدول المجاورة من Natural Earth (مفتوحة المصدر). المصدر: فهارس محتويات الأعداد 1–34 من <a href=\"https://heritage.moc.gov.sa/Publications/Etlal-Magazine\" target=\"_blank\" rel=\"noopener\">صفحة مجلة أطلال على موقع هيئة التراث</a>. هذا الفهرس عمل مستقل وليس إصداراً رسمياً للهيئة. سنة العدد، حيث تظهر، هي تاريخه في صفحة المجلة. العدد 23 غير منشور في تلك الصفحة. قوائم المؤلفين الطويلة مختصرة. فهارس الأعداد 1–20 قُرئت من صور ممسوحة، فقد يقع فيها خطأ في اسم أو رقم صفحة. فهارس الأعداد 10–13 لا تذكر المؤلفين، وعناوين العدد 8 منقولة من فهرسه الإنجليزي.", "Region boundaries from geoBoundaries; coastlines and neighbouring countries from Natural Earth (open data). Source: contents pages of issues 1–34 on the <a href=\"https://heritage.moc.gov.sa/Publications/Etlal-Magazine\" target=\"_blank\" rel=\"noopener\">Atlal journal page of the Heritage Commission</a>. This index is an independent work, not an official publication of the Commission. The year of an issue, where shown, is its date on the journal page. Issue 23 is not published on that page. Long author lists are shortened. Contents of issues 1–20 were read from scanned images, so a name or page number may be wrong. Contents of issues 10–13 list no authors, and the titles of issue 8 are taken from its English contents page."], ["#visitlbl", "t", "عدد الزيارات:", "Visits:"], ["#ennote", "t", "", "Titles and authors are shown in Arabic, as in the Arabic contents pages of the journal. English titles from the journal’s own English contents pages are being added."]];
+function TR(x){return LANG==='en'&&EN[x]||x}
+function LS(x){return LANG==='en'?(ENS[x]||EN[x]||x):x.replace('المنطقة ','')}
+function NP(n){return LANG==='en'?n+(n===1?' paper':' papers'):n+' بحثاً'}
+function applyLang(){var en=LANG==='en';document.documentElement.lang=LANG;document.documentElement.dir=en?'ltr':'rtl';document.title=en?'Index of Atlal Journal Papers':'فهرس أبحاث مجلة أطلال';
+  STX.forEach(function(x){var e=document.querySelector(x[0]);if(!e)return;var v=x[en?3:2];if(x[1]==='t')e.textContent=v;else if(x[1]==='h')e.innerHTML=v;else e.setAttribute(x[1].slice(2),v)});
+  $('total').textContent=D.length;$('ennote').hidden=!en;
+  var b=$('lang');b.textContent=en?'العربية':'English';b.lang=en?'ar':'en';b.setAttribute('aria-label',en?'التحويل إلى العربية':'Switch to English');
+  buildFilters();$('nmsg').textContent='';if(!$('satnote').hidden)satNote('')}
 function $(id){return document.getElementById(id)}
 function norm(x){return String(x).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -514,33 +531,35 @@ function uniq(a){return a.filter(function(v,k){return a.indexOf(v)===k})}
 function fill(sel,all,vals,lab){sel.innerHTML='<option value="">'+all+'</option>'+vals.map(function(v){return'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>'}).join('')}
 function count(fn){var m={};D.forEach(function(d){fn(d).forEach(function(v){m[v]=(m[v]||0)+1})});return m}
 var rc=count(function(d){return d.r}),pc=count(function(d){return d.per}),tc=count(function(d){return d.top});
-fill($('fr'),'كل المناطق',Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]}),function(v){return v+' ('+rc[v]+')'});
-fill($('fp'),'كل الفترات',[PRE,BRZ,ANC,EIS,LIS,MUL,UNK].filter(function(v){return pc[v]}),function(v){return v+' ('+pc[v]+')'});
-fill($('fs'),'كل الأقسام',[EX,SV,ST],function(v){return SEC[v]});
-fill($('fi'),'كل الأعداد',Object.keys(ISS).map(Number).sort(function(a,b){return b-a}),function(v){return'العدد '+v+yr(v)});
-Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.dataset.top=v;b.textContent=v+' '+tc[v];$('topics').appendChild(b)});
-$('total').textContent=D.length;$('of').textContent=D.length;
+function buildFilters(){
+fill($('fr'),TR('كل المناطق'),Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]}),function(v){return TR(v)+' ('+rc[v]+')'});
+fill($('fp'),TR('كل الفترات'),[PRE,BRZ,ANC,EIS,LIS,MUL,UNK].filter(function(v){return pc[v]}),function(v){return TR(v)+' ('+pc[v]+')'});
+fill($('fs'),TR('كل الأقسام'),[EX,SV,ST],function(v){return TR(SEC[v])});
+fill($('fi'),TR('كل الأعداد'),Object.keys(ISS).map(Number).sort(function(a,b){return b-a}),function(v){return(LANG==='en'?'Issue ':'العدد ')+v+yr(v)});
+$('topics').innerHTML='<span class="lbl">'+TR('الموضوع')+'</span>';
+Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.dataset.top=v;b.textContent=TR(v)+' '+tc[v];$('topics').appendChild(b)})}
+$('of').textContent=D.length;
 function match(d,noGeo){
   if(!noGeo){if(st.r&&d.r.indexOf(st.r)<0)return false;if(st.site&&!hit(d,SITEBY[st.site]))return false}
   if(st.p&&d.per.indexOf(st.p)<0)return false;
   if(st.s&&d.s!==st.s)return false;
   if(st.i&&String(d.i)!==st.i)return false;
   if(st.top&&d.top.indexOf(st.top)<0)return false;
-  if(st.q){var h=norm(d.t+' '+d.a+' '+d.r.join(' ')+' '+d.m);var w=norm(st.q).split(/\s+/).filter(Boolean);for(var k=0;k<w.length;k++)if(h.indexOf(w[k])<0)return false}
+  if(st.q){var h=norm(d.t+' '+d.a+' '+d.r.join(' ')+' '+d.m+(LANG==='en'?' '+d.r.concat(d.per,d.top).map(TR).join(' ')+' '+TR(SEC[d.s])+' '+TR(d.m):''));var w=norm(st.q).split(/\s+/).filter(Boolean);for(var k=0;k<w.length;k++)if(h.indexOf(w[k])<0)return false}
   return true}
 function render(){
-  var res=D.filter(function(d){return match(d)});$('count').textContent=res.length;drawMap();$('sitenote').textContent=st.site?' · الموقع: '+st.site:'';
-  var pk=[st.r&&(MAP.R[st.r]?'منطقة ':'')+st.r,st.site&&'موقع '+st.site].filter(Boolean).join('، ');$('picked').innerHTML=pk?'المحدد على الخريطة: '+esc(pk)+' · '+res.length+' بحثاً <button type="button" id="golist">عرض القائمة ↓</button>':'';
+  var res=D.filter(function(d){return match(d)});$('count').textContent=res.length;drawMap();$('sitenote').textContent=st.site?(LANG==='en'?' · Site: ':' · الموقع: ')+TR(st.site):'';
+  var en=LANG==='en',pk=[st.r&&(en?TR(st.r)+(MAP.R[st.r]?' region':''):(MAP.R[st.r]?'منطقة ':'')+st.r),st.site&&(en?TR(st.site):'موقع '+st.site)].filter(Boolean).join(en?', ':'، ');$('picked').innerHTML=pk?(en?'Selected on the map: ':'المحدد على الخريطة: ')+esc(pk)+' · '+NP(res.length)+' <button type="button" id="golist">'+(en?'Show list ↓':'عرض القائمة ↓')+'</button>':'';
   $('fr').value=st.r;$('fp').value=st.p;$('fs').value=st.s;$('fi').value=st.i;
   [].forEach.call(document.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed',c.dataset.top===st.top?'true':'false')});
-  if(!res.length){$('list').innerHTML='<p class="empty">لا توجد أبحاث تطابق هذه الفلاتر. جرّب إزالة أحدها أو اضغط «مسح كل الفلاتر».</p>';return}
+  if(!res.length){$('list').innerHTML='<p class="empty">'+TR('لا توجد أبحاث تطابق هذه الفلاتر. جرّب إزالة أحدها أو اضغط «مسح كل الفلاتر».')+'</p>';return}
   $('list').innerHTML=res.map(function(d){
-    var tags='<button type="button" class="tag sec" data-k="s" data-v="'+esc(d.s)+'">'+SEC[d.s]+'</button>'
-      +d.r.map(function(v){return'<button type="button" class="tag" data-k="r" data-v="'+esc(v)+'">'+esc(v)+'</button>'}).join('')
-      +d.per.map(function(v){return'<button type="button" class="tag per" data-k="p" data-v="'+esc(v)+'">'+esc(v)+'</button>'}).join('')
-      +d.top.map(function(v){return'<button type="button" class="tag" data-k="top" data-v="'+esc(v)+'">'+esc(v)+'</button>'}).join('');
-    return'<article class="item s-'+d.s+'"><h2'+(d.ltr?' dir="ltr" class="en"':'')+'>'+esc(d.t)+'</h2>'+((d.a||d.m)?'<p class="au"'+(d.ltr?' dir="ltr"':'')+'>'+esc(d.a)+(d.a&&d.m?' · ':'')+(d.m?'بعثة '+esc(d.m):'')+'</p>':'')+'<div class="meta">'+tags
-      +'<a class="src" href="'+ISS[d.i].u+'" target="_blank" rel="noopener">أطلال '+d.i+yr(d.i)+(d.p?' · ص '+d.p:'')+' ←</a></div></article>'}).join('')}
+    var tags='<button type="button" class="tag sec" data-k="s" data-v="'+esc(d.s)+'">'+TR(SEC[d.s])+'</button>'
+      +d.r.map(function(v){return'<button type="button" class="tag" data-k="r" data-v="'+esc(v)+'">'+esc(TR(v))+'</button>'}).join('')
+      +d.per.map(function(v){return'<button type="button" class="tag per" data-k="p" data-v="'+esc(v)+'">'+esc(TR(v))+'</button>'}).join('')
+      +d.top.map(function(v){return'<button type="button" class="tag" data-k="top" data-v="'+esc(v)+'">'+esc(TR(v))+'</button>'}).join('');
+    return'<article class="item s-'+d.s+'"><h2'+(d.ltr?' dir="ltr" class="en"':' dir="rtl" lang="ar"')+'>'+esc(d.t)+'</h2>'+((d.a||d.m)?'<p class="au"'+(d.ltr?' dir="ltr"':' dir="rtl"')+'>'+esc(d.a)+(d.a&&d.m?' · ':'')+(d.m?(en?'<span dir="ltr">'+esc(TR(d.m))+'</span>':'بعثة '+esc(d.m)):'')+'</p>':'')+'<div class="meta">'+tags
+      +'<a class="src" href="'+ISS[d.i].u+'" target="_blank" rel="noopener">'+(en?'Atlal ':'أطلال ')+d.i+yr(d.i)+(d.p?(en?' · p. ':' · ص ')+d.p:'')+(en?' →':' ←')+'</a></div></article>'}).join('')}
 $('q').addEventListener('input',function(e){st.q=e.target.value;render()});
 [['fr','r'],['fp','p'],['fs','s'],['fi','i']].forEach(function(x){$(x[0]).addEventListener('change',function(e){st[x[1]]=e.target.value;render()})});
 $('topics').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;st.top=st.top===b.dataset.top?'':b.dataset.top;render()});
@@ -607,19 +626,19 @@ function drawMap(){
   base.forEach(function(d){d.r.forEach(function(v){cnt[v]=(cnt[v]||0)+1})});
   Object.keys(MAP.R).forEach(function(n){if((cnt[n]||0)>mx)mx=cnt[n]});
   Object.keys(MAP.R).forEach(function(n){var c=cnt[n]||0,o=c?(0.12+0.68*Math.sqrt(c/mx)):0.04;
-    h+='<path class="reg'+(st.r===n?' on':'')+'" data-r="'+esc(n)+'" tabindex="0" role="button" aria-label="'+esc(n)+'، '+c+' بحثاً" d="'+MAP.R[n].d+'" fill-opacity="'+o.toFixed(2)+'"><title>'+esc(n)+': '+c+' بحثاً</title></path>'});
+    h+='<path class="reg'+(st.r===n?' on':'')+'" data-r="'+esc(n)+'" tabindex="0" role="button" aria-label="'+esc(TR(n))+', '+NP(c)+'" d="'+MAP.R[n].d+'" fill-opacity="'+o.toFixed(2)+'"><title>'+esc(TR(n))+': '+NP(c)+'</title></path>'});
   var rp=ROUTE.map(function(q){var a=XY(q[0],q[1]);return a[0].toFixed(1)+','+a[1].toFixed(1)}).join(' ');
-  h+='<polyline class="route'+(st.r===ZUB?' on':'')+'" points="'+rp+'"></polyline><polyline class="routehit" data-r="'+ZUB+'" tabindex="0" role="button" aria-label="درب زبيدة، '+(cnt[ZUB]||0)+' بحثاً" points="'+rp+'"><title>درب زبيدة (مسار تخطيطي): '+(cnt[ZUB]||0)+' بحثاً</title></polyline>';
-  Object.keys(MAP.R).forEach(function(n){var c=MAP.R[n].c;h+='<text class="lab" x="'+c[0]+'" y="'+c[1]+'">'+esc(n.replace('المنطقة ',''))+'<tspan class="n" x="'+c[0]+'" dy="13">'+(cnt[n]||0)+'</tspan></text>'});
-  ['الباحة','جازان'].forEach(function(n){var c=MAP.R[n].c;h+='<circle class="hitpad" data-r="'+n+'" cx="'+c[0]+'" cy="'+(c[1]+4)+'" r="24"><title>'+n+': '+(cnt[n]||0)+' بحثاً</title></circle>'});
-  [[SEA,20.3,38.05,56],['الخليج العربي',26.95,51.55,42]].forEach(function(q){var sx=XY(q[1],q[2]);h+='<text class="sea" transform="translate('+sx[0].toFixed(1)+','+sx[1].toFixed(1)+') rotate('+q[3]+')">'+q[0]+'</text>'});
+  h+='<polyline class="route'+(st.r===ZUB?' on':'')+'" points="'+rp+'"></polyline><polyline class="routehit" data-r="'+ZUB+'" tabindex="0" role="button" aria-label="'+TR(ZUB)+', '+NP(cnt[ZUB]||0)+'" points="'+rp+'"><title>'+TR(ZUB)+(LANG==='en'?' (schematic route): ':' (مسار تخطيطي): ')+NP(cnt[ZUB]||0)+'</title></polyline>';
+  Object.keys(MAP.R).forEach(function(n){var c=MAP.R[n].c;h+='<text class="lab" x="'+c[0]+'" y="'+c[1]+'">'+esc(LS(n))+'<tspan class="n" x="'+c[0]+'" dy="13">'+(cnt[n]||0)+'</tspan></text>'});
+  ['الباحة','جازان'].forEach(function(n){var c=MAP.R[n].c;h+='<circle class="hitpad" data-r="'+n+'" cx="'+c[0]+'" cy="'+(c[1]+4)+'" r="24"><title>'+esc(TR(n))+': '+NP(cnt[n]||0)+'</title></circle>'});
+  [[SEA,20.3,38.05,56],['الخليج العربي',26.95,51.55,42]].forEach(function(q){var sx=XY(q[1],q[2]);h+='<text class="sea" transform="translate('+sx[0].toFixed(1)+','+sx[1].toFixed(1)+') rotate('+q[3]+')">'+TR(q[0])+'</text>'});
   var labs='';
   SITES.forEach(function(x){var c=0;base.forEach(function(d){if(hit(d,x))c++});x.c=c;if(!c)return;var on=st.site===x.n,r=3+1.9*Math.sqrt(c);
-    h+='<circle class="site'+(x.sea?' mar':'')+(on?' on':'')+'" data-site="'+esc(x.n)+'" tabindex="0" role="button" aria-label="'+esc(x.n)+'، '+c+' بحثاً" cx="'+x.xy[0].toFixed(1)+'" cy="'+x.xy[1].toFixed(1)+'" r="'+r.toFixed(1)+'"><title>'+esc(x.n)+': '+c+' بحثاً</title></circle>';
-    if(on)labs+='<text class="slab" x="'+(x.xy[0]+r+4).toFixed(1)+'" y="'+(x.xy[1]+4).toFixed(1)+'">'+esc(x.n)+' ('+c+')</text>'});
+    h+='<circle class="site'+(x.sea?' mar':'')+(on?' on':'')+'" data-site="'+esc(x.n)+'" tabindex="0" role="button" aria-label="'+esc(TR(x.n))+', '+NP(c)+'" cx="'+x.xy[0].toFixed(1)+'" cy="'+x.xy[1].toFixed(1)+'" r="'+r.toFixed(1)+'"><title>'+esc(TR(x.n))+': '+NP(c)+'</title></circle>';
+    if(on)labs+='<text class="slab" x="'+(x.xy[0]+r+4).toFixed(1)+'" y="'+(x.xy[1]+4).toFixed(1)+'">'+esc(TR(x.n))+' ('+c+')</text>'});
   var m=$('map');m.setAttribute('viewBox',LAND.vb.join(' '));m.innerHTML=h+labs;
-  var o='<span class="lbl">خارج التقسيم الإداري</span>';
-  Object.keys(cnt).filter(function(n){return !MAP.R[n]&&n!==SEA&&n!=='الخليج العربي'}).sort(function(a,b){return cnt[b]-cnt[a]}).forEach(function(n){o+='<button type="button" class="chip" data-r="'+esc(n)+'" aria-pressed="'+(st.r===n)+'">'+esc(n)+' '+cnt[n]+'</button>'});
+  var o='<span class="lbl">'+TR('خارج التقسيم الإداري')+'</span>';
+  Object.keys(cnt).filter(function(n){return !MAP.R[n]&&n!==SEA&&n!=='الخليج العربي'}).sort(function(a,b){return cnt[b]-cnt[a]}).forEach(function(n){o+='<button type="button" class="chip" data-r="'+esc(n)+'" aria-pressed="'+(st.r===n)+'">'+esc(TR(n))+' '+cnt[n]+'</button>'});
   $('others').innerHTML=o;SAT.cnt=cnt;if(SAT.on)drawSat()}
 // عرض الأقمار الصناعية: مكتبة Leaflet وصور Sentinel-2 cloudless من EOX، وتُحمَّل عند طلب الزائر فقط
 var SAT={on:false,map:null,lay:null,state:0,cnt:{},rg:null};
@@ -635,25 +654,25 @@ function satInit(){
   var t=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:13,attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)'});
   var warned=0;t.on('tileerror',function(e){var im=e.tile,u=im.src.split('#')[0],n=+(im.getAttribute('data-try')||0);
     if(n<3){im.setAttribute('data-try',n+1);if(!n)im.addEventListener('load',function(){im.classList.add('leaflet-tile-loaded');im.style.opacity=1});setTimeout(function(){if(im.parentNode)im.src=u+'#'+(n+1)},900*(n+1));return}
-    if(!warned++)satNote('تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».'+(location.hash==='#satdebug'?' '+u.split('/g/')[1]:''))});
+    if(!warned++)satNote(TR('تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».')+(location.hash==='#satdebug'?' '+u.split('/g/')[1]:''))});
   t.addTo(m);m.fitBounds([[16.2,34.5],[32.3,55.7]]);SAT.map=m;SAT.lay=L.layerGroup().addTo(m)}
 function drawSat(){
   if(!SAT.map)return;var g=SAT.lay,cnt=SAT.cnt;g.clearLayers();
   Object.keys(MAP.R).forEach(function(n){var c=cnt[n]||0,on=st.r===n;
     L.polygon(SAT.rg[n],{color:on?'#ffd27a':'#ffffff',weight:on?3:1.2,opacity:on?1:.8,fillColor:on?'#ffd27a':'#ffffff',fillOpacity:on?.2:.03})
-      .bindTooltip(esc(n.replace('المنطقة ',''))+'<br>'+c,{permanent:true,direction:'center',className:'satlab'})
+      .bindTooltip(esc(LS(n))+'<br>'+c,{permanent:true,direction:'center',className:'satlab'})
       .on('click',function(){st.r=on?'':n;render()}).addTo(g)});
   var zon=st.r===ZUB;
   L.polyline(ROUTE,{color:'#ffd27a',weight:zon?4.5:2.5,dashArray:'7 7',interactive:false}).addTo(g);
-  L.polyline(ROUTE,{color:'#ffd27a',weight:18,opacity:0}).bindTooltip('درب زبيدة (مسار تخطيطي) · '+(cnt[ZUB]||0)+' بحثاً',{sticky:true}).on('click',function(){st.r=zon?'':ZUB;render()}).addTo(g);
+  L.polyline(ROUTE,{color:'#ffd27a',weight:18,opacity:0}).bindTooltip(TR(ZUB)+(LANG==='en'?' (schematic route) · ':' (مسار تخطيطي) · ')+NP(cnt[ZUB]||0),{sticky:true}).on('click',function(){st.r=zon?'':ZUB;render()}).addTo(g);
   SITES.forEach(function(x){if(!x.c)return;var on=st.site===x.n;
     L.circleMarker([x.lat,x.lon],{radius:4+1.9*Math.sqrt(x.c),color:on?'#ffffff':'#1b1b1b',weight:on?3:1,fillColor:x.sea?'#7fd3ff':'#ffb84d',fillOpacity:.95})
-      .bindTooltip(x.n+' · '+x.c+' بحثاً',{direction:'top',permanent:on,offset:[0,-4]})
+      .bindTooltip(esc(TR(x.n))+' · '+NP(x.c),{direction:'top',permanent:on,offset:[0,-4]})
       .on('click',function(){st.site=on?'':x.n;render();if(!on)SAT.map.setView([x.lat,x.lon],Math.max(SAT.map.getZoom(),10))}).addTo(g)})}
 function setMode(m){
   var sat=m==='sat';
-  if(sat&&SAT.state===0){SAT.state=1;satNote('جارٍ تحميل خريطة الأقمار الصناعية…');
-    loadLeaflet(function(){SAT.state=2;satNote('');setMode('sat')},function(){SAT.state=0;satNote('تعذّر تحميل خريطة الأقمار الصناعية. تحقّق من الاتصال ثم حاول ثانية.')});return}
+  if(sat&&SAT.state===0){SAT.state=1;satNote(TR('جارٍ تحميل خريطة الأقمار الصناعية…'));
+    loadLeaflet(function(){SAT.state=2;satNote('');setMode('sat')},function(){SAT.state=0;satNote(TR('تعذّر تحميل خريطة الأقمار الصناعية. تحقّق من الاتصال ثم حاول ثانية.'))});return}
   if(sat&&SAT.state!==2)return;
   SAT.on=sat;document.querySelector('.mapbox').classList.toggle('satmode',sat);if(!sat)satNote('');
   [].forEach.call($('mapmode').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
@@ -673,7 +692,7 @@ fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/aliz5299.github.io
 var F='https://docs.google.com/forms/d/e/1FAIpQLSdq0ltdoYoXNdw7XtoeM0ssL0-rh5DbRaIl-Ef6TUjsY4A5lw/formResponse',sec=$('notes'),fab=$('nfab'),msg=$('nmsg'),btn=$('nsend'),sent=0;
 sec.hidden=false;fab.hidden=false;
 fab.addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){$('nname').focus({preventScroll:true})},500)});
-function say(t,c){msg.textContent=t;msg.className='nmsg'+(c?' '+c:'')}
+function say(t,c){msg.textContent=TR(t);msg.className='nmsg'+(c?' '+c:'')}
 $('nform').addEventListener('submit',function(e){e.preventDefault();
   var n=$('nname').value.trim(),t=$('ntext').value.trim();
   if(!n){say('اكتب اسمك أولاً.','bad');$('nname').focus();return}
@@ -683,7 +702,9 @@ $('nform').addEventListener('submit',function(e){e.preventDefault();
   btn.disabled=true;say('جارٍ الإرسال…');
   var b=new URLSearchParams();b.append('entry.76349923',n);b.append('entry.978067684',t);
   fetch(F,{method:'POST',mode:'no-cors',body:b}).then(function(){sent++;$('ntext').value='';say('وصلت ملاحظتك، شكراً لك.','ok')}).catch(function(){say('تعذّر الإرسال. تحقّق من الاتصال ثم حاول ثانية.','bad')}).then(function(){btn.disabled=false})})})();
-render();
+$('lang').addEventListener('click',function(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('atlal-lang',LANG)}catch(e){}try{var u=new URL(location.href);if(LANG==='en')u.searchParams.set('lang','en');else u.searchParams.delete('lang');history.replaceState(null,'',u)}catch(e){}applyLang();render()});
+(function(){var l='';try{l=new URLSearchParams(location.search).get('lang')||''}catch(e){}if(!l){try{l=localStorage.getItem('atlal-lang')||''}catch(e){}}LANG=l==='en'?'en':'ar'})();
+applyLang();render();
 </script>
 </body>
 </html>
