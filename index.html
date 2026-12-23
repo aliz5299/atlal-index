@@ -138,6 +138,7 @@ a{color:var(--blue)}
 .mapbox.satmode .maplegend .dot{background:#ffb84d}
 .mapbox.satmode .maplegend .dot.mar{background:#7fd3ff}
 .mapbox.satmode .maplegend .dash{border-top-color:#ffd27a}
+#sat.leaflet-container{background:#0b1a2a}
 #sat .leaflet-tooltip{direction:rtl;font-family:var(--font);font-size:12.5px;font-weight:700}
 #sat .satlab{background:transparent;border:0;box-shadow:none;color:#fff;font-size:11px;line-height:1.15;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;padding:0;pointer-events:none}
 #sat .satlab:before{display:none}
@@ -599,10 +600,12 @@ function loadLeaflet(ok,bad){
   var j=document.createElement('script');j.src=LF+'leaflet.js';j.integrity='sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';j.crossOrigin='anonymous';j.onload=ok;j.onerror=function(){l.remove();j.remove();bad()};document.head.appendChild(j)}
 function satInit(){
   SAT.rg={};Object.keys(MAP.R).forEach(function(n){SAT.rg[n]=MAP.R[n].d.split('M').filter(Boolean).map(function(r){return r.replace(/Z/g,'').split('L').map(function(q){var a=q.split(',');return[MAP.lat1-(+a[1])/MAP.k,(+a[0])/(MAP.c*MAP.k)+MAP.lon0]})})});
-  var m=L.map('sat',{scrollWheelZoom:false,zoomSnap:.25,minZoom:4,maxZoom:14,maxBounds:[[2,15],[45,75]]});
+  var m=L.map('sat',{scrollWheelZoom:false,minZoom:4,maxZoom:14,maxBounds:[[2,15],[45,75]]});
   m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   var t=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:13,attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)'});
-  var bad=0;t.on('tileerror',function(){if(++bad===1)satNote('تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».')});
+  var warned=0;t.on('tileerror',function(e){var im=e.tile,u=im.src.split('#')[0],n=+(im.getAttribute('data-try')||0);
+    if(n<3){im.setAttribute('data-try',n+1);if(!n)im.addEventListener('load',function(){im.classList.add('leaflet-tile-loaded');im.style.opacity=1});setTimeout(function(){if(im.parentNode)im.src=u+'#'+(n+1)},900*(n+1));return}
+    if(!warned++)satNote('تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».'+(location.hash==='#satdebug'?' '+u.split('/g/')[1]:''))});
   t.addTo(m);m.fitBounds([[16.2,34.5],[32.3,55.7]]);SAT.map=m;SAT.lay=L.layerGroup().addTo(m)}
 function drawSat(){
   if(!SAT.map)return;var g=SAT.lay,cnt=SAT.cnt;g.clearLayers();
