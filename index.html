@@ -18,6 +18,28 @@ a{color:var(--blue)}
 :focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.notes{padding:18px 0}
+.notes[hidden],.nfab[hidden]{display:none}
+.notesbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.notesbox h2{margin:0 0 4px;font-size:17px;color:var(--deep)}
+.notesbox .hint{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.nform{display:grid;gap:8px}
+.nform label{font-size:13px;font-weight:700;color:var(--mute)}
+.nform input,.nform textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.nform textarea{min-height:96px;resize:vertical}
+.nform input:focus-visible,.nform textarea:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.nform .hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0}
+.nform button{font:inherit;font-weight:700;justify-self:start;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:7px 22px;min-height:42px}
+.nform button[disabled]{opacity:.6;cursor:default}
+.nmsg{margin:4px 0 0;font-size:14.5px;font-weight:700;min-height:1.6em}
+.nmsg.ok{color:#1d6b33}.nmsg.bad{color:#a12b2b}
+:root[data-theme="dark"] .nmsg.ok{color:#7fd69a}:root[data-theme="dark"] .nmsg.bad{color:#f09a9a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nmsg.ok{color:#7fd69a}:root:not([data-theme="light"]) .nmsg.bad{color:#f09a9a}}
+.nfab{position:fixed;inset-block-end:14px;inset-inline-start:14px;z-index:60;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#084a76;color:#fff;border:0;border-radius:999px;padding:9px 18px;min-height:42px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.nfab:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.foot{padding-bottom:76px}
+</style>
 </head>
 <body>
 
@@ -159,6 +181,14 @@ a{color:var(--blue)}
   <div class="list" id="list" aria-live="polite"></div>
 </main>
 <div class="wrap endnote"><p class="note"><b>نسخة تجريبية.</b> العناوين والمؤلفون وأرقام الصفحات منقولة من فهارس الأعداد. أما المنطقة والفترة والموضوع فتصنيف اجتهادي من العنوان، وهو قيد المراجعة. المجلة تصدرها هيئة التراث، وكل بحث هنا يحيل إلى ملف العدد على موقع الهيئة.</p></div>
+<section class="notes" id="notes" aria-label="ملاحظات القراء" hidden><div class="wrap"><div class="notesbox">
+<h2>ملاحظات القراء</h2><p class="hint">رأيت خطأ في عنوان أو منطقة أو فترة أو موضع على الخريطة، أو عندك اقتراح؟ اكتب ملاحظتك هنا وتصل إلى معدّ الفهرس مباشرة.</p>
+<form class="nform" id="nform" novalidate><label for="nname">الاسم (مطلوب)</label><input id="nname" name="name" autocomplete="name" maxlength="80" required placeholder="اسمك الكريم">
+<label for="ntext">الملاحظة (مطلوبة)</label><textarea id="ntext" name="note" maxlength="2000" required placeholder="مثال: بحث كذا في العدد 12 يتبع منطقة كذا لا منطقة كذا"></textarea>
+<input class="hp" type="text" id="nweb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" id="nsend">إرسال الملاحظة</button><p class="nmsg" id="nmsg" role="status"></p></form>
+</div></div></section>
+<button type="button" class="nfab" id="nfab" hidden>ملاحظات القراء</button>
 <footer class="foot"><div class="wrap">
   حدود المناطق من geoBoundaries والسواحل والدول المجاورة من Natural Earth (مفتوحة المصدر). المصدر: فهارس محتويات الأعداد 1–34 من <a href="https://heritage.moc.gov.sa/Publications/Etlal-Magazine" target="_blank" rel="noopener">صفحة مجلة أطلال على موقع هيئة التراث</a>. هذا الفهرس عمل مستقل وليس إصداراً رسمياً للهيئة. سنة العدد، حيث تظهر، هي تاريخه في صفحة المجلة. العدد 23 غير منشور في تلك الصفحة. قوائم المؤلفين الطويلة مختصرة. فهارس الأعداد 1–20 قُرئت من صور ممسوحة، فقد يقع فيها خطأ في اسم أو رقم صفحة. فهارس الأعداد 10–13 لا تذكر المؤلفين، وعناوين العدد 8 منقولة من فهرسه الإنجليزي.
   <p id="visits" hidden style="margin:10px 0 0">عدد الزيارات: <b id="visitn" style="font-variant-numeric:tabular-nums"></b></p>
@@ -638,6 +668,21 @@ $('map').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')
 // عداد الزيارات: يعمل على النسخة المنشورة في GitHub Pages فقط، ويحسب زيارة واحدة لكل جلسة تصفح
 (function(){try{if(!/\.github\.io$/.test(location.hostname))return;var K='atlal-visit',seen=false;try{seen=sessionStorage.getItem(K)==='1'}catch(e){}
 fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/aliz5299.github.io/atlal-index').then(function(r){return r.json()}).then(function(j){if(j&&typeof j.value==='number'){$('visitn').textContent=j.value.toLocaleString('en-US');$('visits').hidden=false;try{sessionStorage.setItem(K,'1')}catch(e){}}}).catch(function(){})}catch(e){}})();
+// ملاحظات القراء: تُرسل إلى نموذج Google خاص بمعدّ الفهرس، ولا تُعرض في الصفحة
+(function(){if(!(/^https?:$/.test(location.protocol)&&/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)))return;
+var F='https://docs.google.com/forms/d/e/1FAIpQLSdq0ltdoYoXNdw7XtoeM0ssL0-rh5DbRaIl-Ef6TUjsY4A5lw/formResponse',sec=$('notes'),fab=$('nfab'),msg=$('nmsg'),btn=$('nsend'),sent=0;
+sec.hidden=false;fab.hidden=false;
+fab.addEventListener('click',function(){sec.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){$('nname').focus({preventScroll:true})},500)});
+function say(t,c){msg.textContent=t;msg.className='nmsg'+(c?' '+c:'')}
+$('nform').addEventListener('submit',function(e){e.preventDefault();
+  var n=$('nname').value.trim(),t=$('ntext').value.trim();
+  if(!n){say('اكتب اسمك أولاً.','bad');$('nname').focus();return}
+  if(t.length<5){say('اكتب ملاحظتك أولاً.','bad');$('ntext').focus();return}
+  if($('nweb').value){say('وصلت ملاحظتك، شكراً لك.','ok');return}
+  if(sent>=5){say('أرسلت عدة ملاحظات في هذه الزيارة. حاول لاحقاً.','bad');return}
+  btn.disabled=true;say('جارٍ الإرسال…');
+  var b=new URLSearchParams();b.append('entry.76349923',n);b.append('entry.978067684',t);
+  fetch(F,{method:'POST',mode:'no-cors',body:b}).then(function(){sent++;$('ntext').value='';say('وصلت ملاحظتك، شكراً لك.','ok')}).catch(function(){say('تعذّر الإرسال. تحقّق من الاتصال ثم حاول ثانية.','bad')}).then(function(){btn.disabled=false})})})();
 render();
 </script>
 </body>
