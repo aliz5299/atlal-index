@@ -123,14 +123,35 @@ a{color:var(--blue)}
 .maplegend .dot{width:10px;height:10px;border-radius:50%;background:var(--sand)}
 .maplegend .dot.mar{background:var(--deep)}
 .maplegend .dash{width:26px;border-top:2px dashed var(--sand)}
+.mapmode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.mapmode[hidden]{display:none}
+.mapmode button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:0;background:transparent;color:var(--mute);padding:5px 14px;min-height:32px}
+.mapmode button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.mapmode button:focus-visible{outline:2px solid var(--sand);outline-offset:-2px}
+#sat{display:none;position:relative;z-index:0;width:100%;max-width:820px;margin:auto;aspect-ratio:857/663;min-height:380px;border-radius:10px;overflow:hidden;direction:ltr;background:#0b1a2a}
+.mapbox.satmode #map{display:none}
+.mapbox.satmode #sat{display:block}
+.satnote{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.satonly{display:none}
+.mapbox.satmode .satonly{display:inline}
+.mapbox.satmode .regonly{display:none}
+.mapbox.satmode .maplegend .dot{background:#ffb84d}
+.mapbox.satmode .maplegend .dot.mar{background:#7fd3ff}
+.mapbox.satmode .maplegend .dash{border-top-color:#ffd27a}
+#sat .leaflet-tooltip{direction:rtl;font-family:var(--font);font-size:12.5px;font-weight:700}
+#sat .satlab{background:transparent;border:0;box-shadow:none;color:#fff;font-size:11px;line-height:1.15;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;padding:0;pointer-events:none}
+#sat .satlab:before{display:none}
+#sat .leaflet-control-attribution{font-size:10px;direction:ltr}
 .others{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .others .lbl{font-size:12.5px;color:var(--mute);font-weight:700}
 </style>
 <section class="mapsec" aria-label="خريطة الأبحاث"><div class="wrap"><div class="mapbox">
-  <div class="maphead"><h2>الأبحاث على الخريطة</h2><p>اضغط منطقة أو موقعاً أو خط درب زبيدة لتصفية القائمة، واضغطه ثانية للإلغاء.</p></div>
+  <div class="maphead"><h2>الأبحاث على الخريطة</h2><div class="mapmode" id="mapmode" role="group" aria-label="طريقة عرض الخريطة" hidden><button type="button" data-mode="reg" aria-pressed="true">مناطق</button><button type="button" data-mode="sat" aria-pressed="false">أقمار صناعية</button></div><p>اضغط منطقة أو موقعاً أو خط درب زبيدة لتصفية القائمة، واضغطه ثانية للإلغاء.</p></div>
   <svg id="map" role="group" aria-label="خريطة مناطق المملكة العربية السعودية مظللة بعدد الأبحاث"></svg>
+  <div id="sat" role="group" aria-label="خريطة بصور الأقمار الصناعية"></div>
+  <p class="satnote" id="satnote" role="status" hidden></p>
   <p class="picked" id="picked" aria-live="polite"></p>
-  <div class="maplegend"><span><i class="sw"></i>عدد الأبحاث في المنطقة</span><span><i class="dot"></i>موقع أثري، وحجم الدائرة بعدد أبحاثه</span><span><i class="dot mar"></i>ميناء قديم أو موقع بحري</span><span><i class="dash"></i>درب زبيدة، مسار تخطيطي</span><span>مواضع المواقع تقريبية على مستوى البلدة.</span></div>
+  <div class="maplegend"><span class="regonly"><i class="sw"></i>عدد الأبحاث في المنطقة</span><span><i class="dot"></i>موقع أثري، وحجم الدائرة بعدد أبحاثه</span><span><i class="dot mar"></i>ميناء قديم أو موقع بحري</span><span><i class="dash"></i>درب زبيدة، مسار تخطيطي</span><span>مواضع المواقع تقريبية على مستوى البلدة.</span><span class="satonly">الصور من القمر Sentinel-2 بدقة نحو 10 أمتار، وحدود المناطق تقريبية.</span></div>
   <div class="others" id="others"><span class="lbl">خارج التقسيم الإداري</span></div>
 </div></div></section>
 <main class="wrap">
@@ -562,13 +583,50 @@ function drawMap(){
   ['الباحة','جازان'].forEach(function(n){var c=MAP.R[n].c;h+='<circle class="hitpad" data-r="'+n+'" cx="'+c[0]+'" cy="'+(c[1]+4)+'" r="24"><title>'+n+': '+(cnt[n]||0)+' بحثاً</title></circle>'});
   [[SEA,20.3,38.05,56],['الخليج العربي',26.95,51.55,42]].forEach(function(q){var sx=XY(q[1],q[2]);h+='<text class="sea" transform="translate('+sx[0].toFixed(1)+','+sx[1].toFixed(1)+') rotate('+q[3]+')">'+q[0]+'</text>'});
   var labs='';
-  SITES.forEach(function(x){var c=0;base.forEach(function(d){if(hit(d,x))c++});if(!c)return;var on=st.site===x.n,r=3+1.9*Math.sqrt(c);
+  SITES.forEach(function(x){var c=0;base.forEach(function(d){if(hit(d,x))c++});x.c=c;if(!c)return;var on=st.site===x.n,r=3+1.9*Math.sqrt(c);
     h+='<circle class="site'+(x.sea?' mar':'')+(on?' on':'')+'" data-site="'+esc(x.n)+'" tabindex="0" role="button" aria-label="'+esc(x.n)+'، '+c+' بحثاً" cx="'+x.xy[0].toFixed(1)+'" cy="'+x.xy[1].toFixed(1)+'" r="'+r.toFixed(1)+'"><title>'+esc(x.n)+': '+c+' بحثاً</title></circle>';
     if(on)labs+='<text class="slab" x="'+(x.xy[0]+r+4).toFixed(1)+'" y="'+(x.xy[1]+4).toFixed(1)+'">'+esc(x.n)+' ('+c+')</text>'});
   var m=$('map');m.setAttribute('viewBox',LAND.vb.join(' '));m.innerHTML=h+labs;
   var o='<span class="lbl">خارج التقسيم الإداري</span>';
   Object.keys(cnt).filter(function(n){return !MAP.R[n]&&n!==SEA&&n!=='الخليج العربي'}).sort(function(a,b){return cnt[b]-cnt[a]}).forEach(function(n){o+='<button type="button" class="chip" data-r="'+esc(n)+'" aria-pressed="'+(st.r===n)+'">'+esc(n)+' '+cnt[n]+'</button>'});
-  $('others').innerHTML=o}
+  $('others').innerHTML=o;SAT.cnt=cnt;if(SAT.on)drawSat()}
+// عرض الأقمار الصناعية: مكتبة Leaflet وصور Sentinel-2 cloudless من EOX، وتُحمَّل عند طلب الزائر فقط
+var SAT={on:false,map:null,lay:null,state:0,cnt:{},rg:null};
+var LF='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/';
+function satNote(t){var n=$('satnote');n.textContent=t||'';n.hidden=!t}
+function loadLeaflet(ok,bad){
+  var l=document.createElement('link');l.rel='stylesheet';l.href=LF+'leaflet.css';l.integrity='sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';l.crossOrigin='anonymous';document.head.appendChild(l);
+  var j=document.createElement('script');j.src=LF+'leaflet.js';j.integrity='sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';j.crossOrigin='anonymous';j.onload=ok;j.onerror=function(){l.remove();j.remove();bad()};document.head.appendChild(j)}
+function satInit(){
+  SAT.rg={};Object.keys(MAP.R).forEach(function(n){SAT.rg[n]=MAP.R[n].d.split('M').filter(Boolean).map(function(r){return r.replace(/Z/g,'').split('L').map(function(q){var a=q.split(',');return[MAP.lat1-(+a[1])/MAP.k,(+a[0])/(MAP.c*MAP.k)+MAP.lon0]})})});
+  var m=L.map('sat',{scrollWheelZoom:false,zoomSnap:.25,minZoom:4,maxZoom:14,maxBounds:[[2,15],[45,75]]});
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  var t=L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',{maxNativeZoom:13,attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)'});
+  var bad=0;t.on('tileerror',function(){if(++bad===1)satNote('تعذّر تحميل بعض صور الأقمار الصناعية. يمكنك العودة إلى عرض «مناطق».')});
+  t.addTo(m);m.fitBounds([[16.2,34.5],[32.3,55.7]]);SAT.map=m;SAT.lay=L.layerGroup().addTo(m)}
+function drawSat(){
+  if(!SAT.map)return;var g=SAT.lay,cnt=SAT.cnt;g.clearLayers();
+  Object.keys(MAP.R).forEach(function(n){var c=cnt[n]||0,on=st.r===n;
+    L.polygon(SAT.rg[n],{color:on?'#ffd27a':'#ffffff',weight:on?3:1.2,opacity:on?1:.8,fillColor:on?'#ffd27a':'#ffffff',fillOpacity:on?.2:.03})
+      .bindTooltip(esc(n.replace('المنطقة ',''))+'<br>'+c,{permanent:true,direction:'center',className:'satlab'})
+      .on('click',function(){st.r=on?'':n;render()}).addTo(g)});
+  var zon=st.r===ZUB;
+  L.polyline(ROUTE,{color:'#ffd27a',weight:zon?4.5:2.5,dashArray:'7 7',interactive:false}).addTo(g);
+  L.polyline(ROUTE,{color:'#ffd27a',weight:18,opacity:0}).bindTooltip('درب زبيدة (مسار تخطيطي) · '+(cnt[ZUB]||0)+' بحثاً',{sticky:true}).on('click',function(){st.r=zon?'':ZUB;render()}).addTo(g);
+  SITES.forEach(function(x){if(!x.c)return;var on=st.site===x.n;
+    L.circleMarker([x.lat,x.lon],{radius:4+1.9*Math.sqrt(x.c),color:on?'#ffffff':'#1b1b1b',weight:on?3:1,fillColor:x.sea?'#7fd3ff':'#ffb84d',fillOpacity:.95})
+      .bindTooltip(x.n+' · '+x.c+' بحثاً',{direction:'top',permanent:on,offset:[0,-4]})
+      .on('click',function(){st.site=on?'':x.n;render();if(!on)SAT.map.setView([x.lat,x.lon],Math.max(SAT.map.getZoom(),10))}).addTo(g)})}
+function setMode(m){
+  var sat=m==='sat';
+  if(sat&&SAT.state===0){SAT.state=1;satNote('جارٍ تحميل خريطة الأقمار الصناعية…');
+    loadLeaflet(function(){SAT.state=2;satNote('');setMode('sat')},function(){SAT.state=0;satNote('تعذّر تحميل خريطة الأقمار الصناعية. تحقّق من الاتصال ثم حاول ثانية.')});return}
+  if(sat&&SAT.state!==2)return;
+  SAT.on=sat;document.querySelector('.mapbox').classList.toggle('satmode',sat);if(!sat)satNote('');
+  [].forEach.call($('mapmode').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===m))});
+  if(sat){if(!SAT.map)satInit();SAT.map.invalidateSize();drawSat()}}
+$('mapmode').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+if(/^https?:$/.test(location.protocol)&&/(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname))$('mapmode').hidden=false;
 function mapPick(e){var t=e.target.closest('[data-site]');if(t){st.site=st.site===t.dataset.site?'':t.dataset.site;render();return}
   t=e.target.closest('[data-r]');if(t){st.r=st.r===t.dataset.r?'':t.dataset.r;render()}}
 $('picked').addEventListener('click',function(e){if(e.target.id==='golist')$('list').scrollIntoView({behavior:'smooth',block:'start'})});
